@@ -1,0 +1,1108 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f172a">
+<title>Cantieri</title>
+<style>
+:root{
+  --bg:#f4f5f7; --card:#ffffff; --ink:#0f172a; --muted:#6b7280;
+  --line:#e8eaee; --accent:#f59e0b; --accent-d:#d97706;
+  --danger:#ef4444; --ok:#10b981; --r:16px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{margin:0;padding:0;}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  background:var(--bg);color:var(--ink);font-size:15px;line-height:1.45;
+  -webkit-font-smoothing:antialiased;
+  padding-bottom:calc(84px + env(safe-area-inset-bottom));
+}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit;font-size:inherit;}
+input,textarea,select{font-family:inherit;font-size:16px;color:inherit;}
+h1,h2,h3,p{margin:0;}
+
+.topbar{
+  position:sticky;top:0;z-index:30;
+  background:rgba(255,255,255,.88);
+  backdrop-filter:saturate(180%) blur(14px);
+  -webkit-backdrop-filter:saturate(180%) blur(14px);
+  border-bottom:1px solid var(--line);
+  display:flex;align-items:center;gap:8px;
+  padding:12px 14px;
+  padding-top:calc(12px + env(safe-area-inset-top));
+}
+.topbar h1{font-size:19px;font-weight:700;letter-spacing:-.02em;flex:1;}
+.icon-btn{
+  width:38px;height:38px;border-radius:12px;display:grid;place-items:center;
+  font-size:17px;color:var(--ink);background:#f1f2f5;flex:none;transition:background .15s;
+}
+.icon-btn:active{background:#e5e7eb;}
+.icon-btn.danger{color:var(--danger);}
+.title-input{
+  flex:1;border:none;background:transparent;font-size:19px;font-weight:700;
+  letter-spacing:-.02em;outline:none;padding:6px 0;min-width:0;
+}
+.title-input::placeholder{color:#c1c5cd;}
+
+.wrap{padding:14px;max-width:640px;margin:0 auto;}
+.card{
+  background:var(--card);border-radius:var(--r);padding:16px;
+  margin-bottom:12px;box-shadow:0 1px 2px rgba(15,23,42,.05),0 0 0 1px rgba(15,23,42,.03);
+}
+.card-title{
+  font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;
+  color:var(--muted);margin-bottom:12px;
+}
+
+.field{display:block;margin-bottom:12px;}
+.field:last-child{margin-bottom:0;}
+.field > span{
+  display:block;font-size:12.5px;font-weight:600;color:var(--muted);
+  margin-bottom:6px;letter-spacing:.01em;
+}
+.field input,.field textarea,.field select{
+  width:100%;padding:11px 13px;border:1.5px solid var(--line);
+  border-radius:12px;background:#fafbfc;outline:none;transition:.15s;
+  -webkit-appearance:none;appearance:none;
+}
+.field textarea{resize:vertical;min-height:78px;line-height:1.5;}
+.field input:focus,.field textarea:focus,.field select:focus{
+  border-color:var(--accent);background:#fff;
+  box-shadow:0 0 0 3px rgba(245,158,11,.13);
+}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+
+.btn{
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  width:100%;padding:14px;border-radius:14px;font-weight:650;font-size:15.5px;
+  background:var(--ink);color:#fff;transition:transform .1s,opacity .15s;
+}
+.btn:active{transform:scale(.98);}
+.btn.ghost{background:#fff;color:var(--ink);box-shadow:0 0 0 1.5px var(--line) inset;}
+.btn.accent{background:var(--accent);color:#1a1206;}
+.btn.sm{padding:10px 14px;font-size:14px;border-radius:12px;width:auto;}
+.btn:disabled{opacity:.45;}
+
+.cantiere-card{
+  background:#fff;border-radius:var(--r);padding:15px 16px;margin-bottom:10px;
+  box-shadow:0 1px 2px rgba(15,23,42,.05),0 0 0 1px rgba(15,23,42,.03);
+  transition:transform .1s;cursor:pointer;
+}
+.cantiere-card:active{transform:scale(.985);}
+.cc-head{display:flex;align-items:flex-start;gap:10px;}
+.cc-name{font-weight:680;font-size:16.5px;flex:1;letter-spacing:-.01em;}
+.cc-amount{font-weight:700;font-size:14.5px;color:var(--accent-d);white-space:nowrap;}
+.cc-meta{font-size:13px;color:var(--muted);margin-top:5px;display:flex;gap:8px;flex-wrap:wrap;}
+.pill{
+  display:inline-flex;align-items:center;gap:4px;
+  background:#f1f3f6;padding:3px 9px;border-radius:99px;font-size:12px;font-weight:600;color:#4b5563;
+}
+.empty{text-align:center;padding:44px 20px;color:var(--muted);font-size:14.5px;}
+.empty .big{font-size:40px;display:block;margin-bottom:12px;opacity:.55;}
+
+.operaio-row{
+  display:flex;align-items:center;gap:12px;padding:12px 0;
+  border-bottom:1px solid var(--line);
+}
+.operaio-row:last-child{border-bottom:none;padding-bottom:0;}
+.operaio-avatar{
+  width:40px;height:40px;border-radius:12px;flex:none;
+  background:linear-gradient(135deg,#fde68a,#f59e0b);
+  display:grid;place-items:center;font-weight:700;color:#7c2d12;font-size:15px;
+}
+.operaio-info{flex:1;min-width:0;}
+.operaio-nome{font-weight:640;font-size:15.5px;}
+.operaio-costo{font-size:13px;color:var(--muted);}
+.trash{color:#cbd0d8;font-size:19px;padding:6px 4px;}
+.trash:active{color:var(--danger);}
+
+/* ============ CALENDARIO ============ */
+.calendar{margin-top:2px;}
+.cal-header{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:14px;
+}
+.cal-title{
+  font-weight:700;font-size:16px;text-transform:capitalize;
+  letter-spacing:-.01em;
+}
+.cal-nav{
+  width:36px;height:36px;border-radius:10px;
+  background:#f1f2f5;display:grid;place-items:center;
+  font-size:20px;font-weight:600;color:var(--ink);
+  transition:background .15s;
+}
+.cal-nav:active{background:#e5e7eb;}
+.cal-weekdays{
+  display:grid;grid-template-columns:repeat(7,1fr);
+  gap:5px;margin-bottom:6px;
+}
+.cal-weekdays span{
+  text-align:center;font-size:11px;font-weight:700;
+  color:var(--muted);text-transform:uppercase;letter-spacing:.05em;
+}
+.cal-grid{
+  display:grid;grid-template-columns:repeat(7,1fr);gap:5px;
+}
+.cal-day{
+  aspect-ratio:1;
+  border-radius:11px;
+  background:#fff;
+  border:1.5px solid var(--line);
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  position:relative;
+  cursor:pointer;
+  transition:.12s;
+  font-size:14px;font-weight:600;
+  color:var(--ink);
+  min-height:40px;
+  user-select:none;
+}
+.cal-day.empty{background:transparent;border-color:transparent;cursor:default;}
+.cal-day:not(.empty):active{transform:scale(.94);}
+.cal-day.has-data{
+  background:linear-gradient(180deg,#fef3c7,#fde68a);
+  border-color:#f59e0b;color:#78350f;
+}
+.cal-day.today{
+  outline:2px solid var(--accent-d);
+  outline-offset:-2px;
+}
+.cal-day.today.has-data{outline-color:#b45309;}
+.cal-num{line-height:1;}
+.cal-badge{
+  position:absolute;top:2px;right:3px;
+  background:var(--ink);color:#fff;
+  font-size:9px;font-weight:700;
+  padding:1px 5px;border-radius:99px;
+  min-width:16px;text-align:center;line-height:1.3;
+}
+
+/* ============ MODAL ============ */
+.modal-overlay{
+  position:fixed;inset:0;z-index:80;
+  background:rgba(15,23,42,.42);
+  backdrop-filter:blur(4px);
+  -webkit-backdrop-filter:blur(4px);
+  display:flex;align-items:flex-end;justify-content:center;
+  animation:fadeIn .18s ease-out;
+}
+@keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+.modal-sheet{
+  background:#fff;
+  border-radius:22px 22px 0 0;
+  width:100%;max-width:640px;
+  max-height:88vh;
+  overflow-y:auto;-webkit-overflow-scrolling:touch;
+  padding:10px 18px calc(20px + env(safe-area-inset-bottom));
+  animation:slideUp .24s cubic-bezier(.2,.8,.3,1);
+}
+@keyframes slideUp{from{transform:translateY(40px);opacity:.4;}to{transform:translateY(0);opacity:1;}}
+.modal-handle{
+  width:40px;height:4px;border-radius:99px;
+  background:#d1d5db;margin:4px auto 14px;
+}
+.modal-head{
+  display:flex;align-items:flex-start;gap:10px;
+  margin-bottom:16px;
+}
+.modal-date{
+  font-size:19px;font-weight:700;text-transform:capitalize;
+  letter-spacing:-.01em;
+}
+.modal-sub{
+  font-size:13px;color:var(--muted);margin-top:3px;
+}
+.modal-head .icon-btn{margin-left:auto;background:#f1f2f5;}
+
+.entry-row{display:flex;gap:8px;align-items:center;margin-bottom:8px;}
+.entry-row select{
+  flex:1;padding:11px 13px;border:1.5px solid var(--line);border-radius:12px;
+  background:#fafbfc;outline:none;font-size:15px;font-weight:550;
+  -webkit-appearance:none;appearance:none;transition:.15s;
+}
+.entry-row select:focus{
+  border-color:var(--accent);background:#fff;
+  box-shadow:0 0 0 3px rgba(245,158,11,.13);
+}
+.entry-del{color:#cbd0d8;font-size:20px;padding:6px 8px;flex:none;line-height:1;}
+.entry-del:active{color:var(--danger);}
+
+.day-total{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:12px 0;margin-top:6px;border-top:1px dashed var(--line);
+  font-size:14px;font-weight:600;
+}
+.day-total .val{font-size:16px;color:var(--accent-d);font-weight:700;}
+
+.total-row{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:10px 0;font-size:14.5px;border-bottom:1px solid var(--line);
+}
+.total-row:last-child{border-bottom:none;}
+.total-row .val{font-weight:700;}
+.total-row.big .val{font-size:19px;color:var(--accent-d);}
+.total-row .lbl{color:var(--muted);font-weight:550;}
+.hint{font-size:12px;color:#9aa1ad;margin-top:6px;line-height:1.4;}
+
+.chat{
+  max-height:340px;overflow-y:auto;display:flex;flex-direction:column;gap:9px;
+  margin-bottom:12px;-webkit-overflow-scrolling:touch;
+}
+.chat-empty{font-size:13.5px;color:var(--muted);line-height:1.5;padding:4px 0;}
+.msg{
+  padding:10px 13px;border-radius:14px;font-size:14.5px;line-height:1.5;
+  max-width:88%;word-wrap:break-word;white-space:pre-wrap;
+}
+.msg.user{align-self:flex-end;background:var(--ink);color:#fff;border-bottom-right-radius:5px;}
+.msg.assistant{align-self:flex-start;background:#f1f3f6;color:var(--ink);border-bottom-left-radius:5px;}
+.msg.loading{color:var(--muted);font-style:italic;}
+.chat-input{display:flex;gap:8px;align-items:flex-end;}
+.chat-input textarea{
+  flex:1;padding:11px 13px;border:1.5px solid var(--line);border-radius:14px;
+  background:#fafbfc;outline:none;resize:none;max-height:110px;line-height:1.4;
+}
+.chat-input textarea:focus{border-color:var(--accent);background:#fff;}
+.send-btn{
+  width:46px;height:46px;flex:none;border-radius:14px;background:var(--accent);
+  color:#1a1206;display:grid;place-items:center;font-size:18px;
+}
+.send-btn:active{opacity:.8;}
+.send-btn:disabled{opacity:.4;}
+
+.tabbar{
+  position:fixed;left:0;right:0;bottom:0;z-index:40;
+  display:flex;background:rgba(255,255,255,.9);
+  backdrop-filter:saturate(180%) blur(14px);
+  -webkit-backdrop-filter:saturate(180%) blur(14px);
+  border-top:1px solid var(--line);
+  padding-bottom:env(safe-area-inset-bottom);
+}
+.tabbar.hidden{display:none;}
+.tab{
+  flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;
+  padding:9px 0 8px;font-size:10.5px;font-weight:650;color:#9aa1ad;
+  transition:color .15s;
+}
+.tab .ic{font-size:20px;line-height:1;}
+.tab.active{color:var(--accent-d);}
+
+.toast{
+  position:fixed;left:50%;bottom:100px;transform:translateX(-50%) translateY(20px);
+  background:#0f172a;color:#fff;padding:11px 20px;border-radius:99px;
+  font-size:13.5px;font-weight:600;opacity:0;pointer-events:none;
+  transition:.25s;z-index:100;max-width:88vw;text-align:center;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="toast" class="toast"></div>
+
+<script>
+/* =========================================================
+   STORAGE
+   ========================================================= */
+const LS = 'cantieri_app_v1';
+let db = { operai: [], cantieri: [], apiKey: '', chat: {} };
+let route = { name: 'home', id: null };
+let calState = null;     // { year, month }  mese visualizzato
+let editingDate = null;  // 'YYYY-MM-DD'  giorno aperto nel modal
+
+function load(){
+  try {
+    const raw = localStorage.getItem(LS);
+    if (raw) db = Object.assign(db, JSON.parse(raw));
+  } catch(e){}
+  if (!db.chat) db.chat = {};
+  if (!Array.isArray(db.operai)) db.operai = [];
+  if (!Array.isArray(db.cantieri)) db.cantieri = [];
+  db.cantieri.forEach(migraCantiere);
+}
+function save(){
+  try { localStorage.setItem(LS, JSON.stringify(db)); } catch(e){}
+}
+function migraCantiere(c){
+  if (Array.isArray(c.giornate)) return;
+  c.giornate = [];
+  if (Array.isArray(c.operai) && c.operai.length){
+    const data = c.dataInizio || new Date().toISOString().slice(0,10);
+    c.giornate.push({
+      id: uid(),
+      data: data,
+      operai: c.operai.map(a => ({ id: uid(), operaioId: a.operaioId }))
+    });
+  }
+  delete c.operai;
+}
+
+/* =========================================================
+   HELPERS
+   ========================================================= */
+const uid = () => Math.random().toString(36).slice(2,10) + Date.now().toString(36).slice(-4);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const eur = n => new Intl.NumberFormat('it-IT',{style:'currency',currency:'EUR'}).format(Number(n)||0);
+const fmtData = d => d ? new Date(d+'T00:00:00').toLocaleDateString('it-IT',{day:'2-digit',month:'2-digit',year:'numeric'}) : '—';
+const todayStr = () => { const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
+
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(t._t);
+  t._t = setTimeout(()=>t.classList.remove('show'), 2200);
+}
+
+const getCantiere = id => db.cantieri.find(c => c.id === id);
+const getOperaio  = id => db.operai.find(o => o.id === id);
+
+function costoGiornata(g){
+  return (g.operai||[]).reduce((s,e) => {
+    const op = getOperaio(e.operaioId);
+    return s + (op ? Number(op.costoGiornaliero)||0 : 0);
+  }, 0);
+}
+function totaleManodopera(c){
+  if (!c || !Array.isArray(c.giornate)) return 0;
+  return c.giornate.reduce((s,g) => s + costoGiornata(g), 0);
+}
+function totalePresenze(c){
+  if (!c || !Array.isArray(c.giornate)) return 0;
+  return c.giornate.reduce((s,g) => s + (g.operai||[]).length, 0);
+}
+
+/* =========================================================
+   NAVIGAZIONE
+   ========================================================= */
+function go(name, id){
+  route = { name, id: id || null };
+  editingDate = null;
+  if (name === 'cantiere'){
+    const c = getCantiere(id);
+    const ref = (c && c.giornate && c.giornate[0] && c.giornate[0].data) || (c && c.dataInizio) || todayStr();
+    const d = new Date(ref + 'T00:00:00');
+    calState = { year: d.getFullYear(), month: d.getMonth() };
+  }
+  render();
+  window.scrollTo({ top: 0 });
+}
+
+/* =========================================================
+   RENDER
+   ========================================================= */
+function render(){
+  const chatPrev = (document.getElementById('chatInput')||{}).value || '';
+
+  const app = document.getElementById('app');
+  if (route.name === 'home')            app.innerHTML = viewHome();
+  else if (route.name === 'operai')     app.innerHTML = viewOperai();
+  else if (route.name === 'impostazioni') app.innerHTML = viewImpostazioni();
+  else if (route.name === 'cantiere')   app.innerHTML = viewCantiere(route.id);
+
+  if (!document.getElementById('tabbar')){
+    const nav = document.createElement('nav');
+    nav.id = 'tabbar';
+    nav.className = 'tabbar';
+    nav.innerHTML = `
+      <button class="tab" data-nav="home"><span class="ic">🏗️</span>Cantieri</button>
+      <button class="tab" data-nav="operai"><span class="ic">👷</span>Operai</button>
+      <button class="tab" data-nav="impostazioni"><span class="ic">⚙️</span>Setup</button>`;
+    document.body.appendChild(nav);
+    nav.addEventListener('click', e => {
+      const b = e.target.closest('[data-nav]');
+      if (b) go(b.dataset.nav);
+    });
+  }
+  const nav = document.getElementById('tabbar');
+  nav.classList.toggle('hidden', route.name === 'cantiere');
+  [...nav.querySelectorAll('.tab')].forEach(t =>
+    t.classList.toggle('active', t.dataset.nav === route.name));
+
+  // blocca scroll body quando modal aperto
+  document.body.style.overflow = editingDate ? 'hidden' : '';
+
+  if (chatPrev){
+    const el = document.getElementById('chatInput');
+    if (el){ el.value = chatPrev; autoGrow(el); }
+  }
+  const chat = document.getElementById('chat');
+  if (chat) chat.scrollTop = chat.scrollHeight;
+}
+
+/* =========================================================
+   VIEW: HOME
+   ========================================================= */
+function viewHome(){
+  const list = db.cantieri;
+  const cards = list.length ? list.map(c => {
+    const man = totaleManodopera(c);
+    const lav = Number(c.importoLavori)||0;
+    const nG = (c.giornate||[]).length;
+    const nP = totalePresenze(c);
+    return `
+      <div class="cantiere-card" data-apri="${c.id}">
+        <div class="cc-head">
+          <div class="cc-name">${esc(c.nome || 'Senza nome')}</div>
+          <div class="cc-amount">${lav ? eur(lav) : eur(man)}</div>
+        </div>
+        <div class="cc-meta">
+          <span class="pill">📅 ${fmtData(c.dataInizio)} → ${fmtData(c.dataFine)}</span>
+          <span class="pill">🗓️ ${nG}</span>
+          <span class="pill">👷 ${nP}</span>
+        </div>
+      </div>`;
+  }).join('') : `
+    <div class="empty">
+      <span class="big">🏗️</span>
+      Nessun cantiere.<br>Crea il tuo primo report!
+    </div>`;
+
+  return `
+    <header class="topbar"><h1>Cantieri</h1></header>
+    <div class="wrap">
+      <button class="btn accent" id="btnNuovo" style="margin-bottom:16px;">
+        <span style="font-size:19px;line-height:1;">+</span> Nuovo cantiere
+      </button>
+      ${cards}
+      ${db.operai.length === 0 ? `
+        <div class="card" style="margin-top:16px;">
+          <div class="hint">💡 Prima di iniziare, aggiungi gli operai nella sezione <b>Operai</b>: saranno disponibili in tutti i cantieri.</div>
+        </div>` : ''}
+    </div>`;
+}
+
+/* =========================================================
+   VIEW: OPERAI
+   ========================================================= */
+function viewOperai(){
+  const rows = db.operai.length ? db.operai.map(o => `
+    <div class="operaio-row">
+      <div class="operaio-avatar">${esc((o.nome||'?').trim().charAt(0).toUpperCase())}</div>
+      <div class="operaio-info">
+        <div class="operaio-nome">${esc(o.nome)}</div>
+        <div class="operaio-costo">${eur(o.costoGiornaliero)} / giornata</div>
+      </div>
+      <button class="trash" data-del-op="${o.id}">✕</button>
+    </div>`).join('') : `
+    <div class="empty" style="padding:26px 0;">
+      <span class="big">👷</span>Nessun operaio inserito
+    </div>`;
+
+  return `
+    <header class="topbar"><h1>Operai</h1></header>
+    <div class="wrap">
+      <div class="card">
+        <div class="card-title">Aggiungi operaio</div>
+        <label class="field">
+          <span>Nome e cognome</span>
+          <input id="opNome" type="text" placeholder="Es. Mario Rossi" autocomplete="off">
+        </label>
+        <label class="field">
+          <span>Costo giornaliero (€)</span>
+          <input id="opCosto" type="number" inputmode="decimal" placeholder="Es. 180" min="0" step="0.01">
+        </label>
+        <button class="btn accent" id="btnAddOperaio" style="margin-top:4px;">Aggiungi alla tabella</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Tabella operai (${db.operai.length})</div>
+        ${rows}
+      </div>
+
+      <div class="hint" style="padding:0 6px;">
+        La tabella è condivisa: ogni modifica è visibile da tutti i cantieri.
+      </div>
+    </div>`;
+}
+
+/* =========================================================
+   VIEW: IMPOSTAZIONI
+   ========================================================= */
+function viewImpostazioni(){
+  return `
+    <header class="topbar"><h1>Impostazioni</h1></header>
+    <div class="wrap">
+      <div class="card">
+        <div class="card-title">DeepSeek API</div>
+        <label class="field">
+          <span>API Key</span>
+          <input id="apiKeyInput" type="password" placeholder="sk-..." value="${esc(db.apiKey)}" autocomplete="off">
+        </label>
+        <button class="btn" id="btnSalvaKey">Salva chiave</button>
+        <div class="hint" style="margin-top:10px;">
+          🔒 La chiave è salvata solo sul tuo dispositivo (localStorage).
+          <br>Ottieni una chiave su <b>platform.deepseek.com</b>.
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Dati</div>
+        <div class="hint" style="margin-bottom:12px;">
+          ${db.cantieri.length} cantieri · ${db.operai.length} operai salvati su questo dispositivo.
+        </div>
+        <button class="btn ghost" id="btnExport" style="margin-bottom:9px;">⬇️ Esporta dati (JSON)</button>
+        <button class="btn ghost" id="btnReset" style="color:var(--danger);">🗑️ Cancella tutti i dati</button>
+      </div>
+    </div>`;
+}
+
+/* =========================================================
+   VIEW: CANTIERE (con calendario)
+   ========================================================= */
+function viewCantiere(id){
+  const c = getCantiere(id);
+  if (!c) return `<div class="wrap"><div class="empty">Cantiere non trovato</div></div>`;
+  if (!Array.isArray(c.giornate)) c.giornate = [];
+  if (!calState){
+    const ref = (c.giornate[0]?.data) || c.dataInizio || todayStr();
+    const d = new Date(ref + 'T00:00:00');
+    calState = { year: d.getFullYear(), month: d.getMonth() };
+  }
+
+  const man = totaleManodopera(c);
+  const lav = Number(c.importoLavori)||0;
+  const margine = lav - man;
+  const nG = c.giornate.length;
+  const nP = totalePresenze(c);
+
+  return `
+    <header class="topbar">
+      <button class="icon-btn" data-back="1">←</button>
+      <input class="title-input" id="cNome" value="${esc(c.nome)}" placeholder="Nome cantiere"
+             oninput="onCampo('${c.id}','nome', this.value)">
+      <button class="icon-btn danger" data-del-cantiere="${c.id}">🗑️</button>
+    </header>
+
+    <div class="wrap">
+
+      <div class="card">
+        <div class="card-title">Dettagli cantiere</div>
+        <div class="row2" style="margin-bottom:12px;">
+          <label class="field" style="margin:0;">
+            <span>Inizio</span>
+            <input type="date" value="${esc(c.dataInizio||'')}"
+                   oninput="onCampo('${c.id}','dataInizio', this.value)">
+          </label>
+          <label class="field" style="margin:0;">
+            <span>Fine</span>
+            <input type="date" value="${esc(c.dataFine||'')}"
+                   oninput="onCampo('${c.id}','dataFine', this.value)">
+          </label>
+        </div>
+        <label class="field">
+          <span>Note</span>
+          <textarea placeholder="Descrizione lavori, materiali, criticità…"
+                    oninput="onCampo('${c.id}','note', this.value)">${esc(c.note||'')}</textarea>
+        </label>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Giornate e operai</div>
+        ${renderCalendar(c)}
+        <div class="hint" style="margin-top:12px;">
+          Tocca un giorno per inserire o modificare gli operai presenti.
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Importi</div>
+        <div class="total-row">
+          <span class="lbl">Giornate registrate</span>
+          <span class="val" id="totGiornate">${nG}</span>
+        </div>
+        <div class="total-row">
+          <span class="lbl">Presenze operaio (giornate-uomo)</span>
+          <span class="val" id="totPresenze">${nP}</span>
+        </div>
+        <div class="total-row">
+          <span class="lbl">Manodopera calcolata</span>
+          <span class="val" id="totManodopera">${eur(man)}</span>
+        </div>
+
+        <label class="field" style="margin:12px 0 4px;">
+          <span>Importo lavori finale (€)</span>
+          <input type="number" inputmode="decimal" min="0" step="0.01"
+                 value="${c.importoLavori ?? ''}" placeholder="0,00"
+                 oninput="onCampo('${c.id}','importoLavori', this.value)">
+        </label>
+
+        <div class="total-row big" style="border-top:1px solid var(--line);margin-top:8px;padding-top:12px;">
+          <span class="lbl">Margine</span>
+          <span class="val" id="totMargine">${eur(margine)}</span>
+        </div>
+        <div class="hint">Ogni presenza in una giornata vale 1 giornata al costo giornaliero dell'operaio.</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">🤖 Assistente cantiere</div>
+        <div class="chat" id="chat">${renderChat(c.id)}</div>
+        <div class="chat-input">
+          <textarea id="chatInput" rows="1" placeholder="Chiedi qualcosa su questo cantiere…"
+                    oninput="autoGrow(this)" onkeydown="chatKey(event,'${c.id}')"></textarea>
+          <button class="send-btn" id="sendBtn" data-send="${c.id}">➤</button>
+        </div>
+      </div>
+
+    </div>
+    ${renderDayModal(c)}
+  `;
+}
+
+/* =========================================================
+   CALENDARIO
+   ========================================================= */
+const MESI = ['Gennaio','Febbraio','Marzo','Aprile','Maggio','Giugno',
+              'Luglio','Agosto','Settembre','Ottobre','Novembre','Dicembre'];
+
+function renderCalendar(c){
+  const { year, month } = calState;
+  const first = new Date(year, month, 1);
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  // settimana che inizia di lunedì
+  let startWeekday = (first.getDay() + 6) % 7;
+
+  const byDate = {};
+  (c.giornate||[]).forEach(g => { if (g.data) byDate[g.data] = g; });
+
+  const today = todayStr();
+
+  let cellsHTML = '';
+  for (let i = 0; i < startWeekday; i++) cellsHTML += '<div class="cal-day empty"></div>';
+  for (let d = 1; d <= daysInMonth; d++){
+    const dateStr = `${year}-${String(month+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const g = byDate[dateStr];
+    const nOp = g ? (g.operai||[]).length : 0;
+    const cls = ['cal-day'];
+    if (g) cls.push('has-data');
+    if (dateStr === today) cls.push('today');
+    cellsHTML += `
+      <div class="${cls.join(' ')}" data-cal-day="${dateStr}">
+        <span class="cal-num">${d}</span>
+        ${g ? `<span class="cal-badge">${nOp}</span>` : ''}
+      </div>`;
+  }
+
+  return `
+    <div class="calendar">
+      <div class="cal-header">
+        <button class="cal-nav" data-cal-prev="1">‹</button>
+        <span class="cal-title">${MESI[month]} ${year}</span>
+        <button class="cal-nav" data-cal-next="1">›</button>
+      </div>
+      <div class="cal-weekdays">
+        <span>L</span><span>M</span><span>M</span><span>G</span><span>V</span><span>S</span><span>D</span>
+      </div>
+      <div class="cal-grid">${cellsHTML}</div>
+    </div>`;
+}
+
+/* =========================================================
+   MODAL GIORNO
+   ========================================================= */
+function renderDayModal(c){
+  if (!editingDate) return '';
+  const g = (c.giornate||[]).find(x => x.data === editingDate);
+
+  const nOp = g ? (g.operai||[]).length : 0;
+  const tot = g ? costoGiornata(g) : 0;
+
+  let bodyHTML;
+  if (!g || !(g.operai||[]).length){
+    bodyHTML = `<div class="hint" style="padding:10px 0 14px;">Nessun operaio inserito in questa giornata.</div>`;
+  } else {
+    bodyHTML = g.operai.map(e => {
+      const optionsHTML = db.operai.map(o =>
+        `<option value="${o.id}" ${o.id===e.operaioId?'selected':''}>${esc(o.nome)} — ${eur(o.costoGiornaliero)}</option>`
+      ).join('');
+      return `
+        <div class="entry-row">
+          <select onchange="onEntryChange('${c.id}','${g.id}','${e.id}', this.value)">
+            ${optionsHTML}
+          </select>
+          <button class="entry-del" data-rm-entry="${e.id}">✕</button>
+        </div>`;
+    }).join('');
+  }
+
+  const addBtnHTML = db.operai.length
+    ? `<button class="btn ghost" data-add-entry-modal="1" style="margin-top:10px;">+ Aggiungi operaio</button>`
+    : `<div class="hint" style="margin-top:12px;">⚠️ La tabella operai è vuota. Aggiungine in <b>Operai</b>.</div>`;
+
+  return `
+    <div class="modal-overlay" data-close-modal="1">
+      <div class="modal-sheet">
+        <div class="modal-handle"></div>
+        <div class="modal-head">
+          <div>
+            <div class="modal-date">${fmtData(editingDate)}</div>
+            <div class="modal-sub">${nOp} ${nOp===1?'presenza':'presenze'} · ${eur(tot)}</div>
+          </div>
+          <button class="icon-btn" data-close-modal="1">✕</button>
+        </div>
+        <div class="modal-body">
+          ${bodyHTML}
+          ${addBtnHTML}
+          <div class="day-total">
+            <span>Totale giornata</span>
+            <span class="val" id="dayTotalVal">${eur(tot)}</span>
+          </div>
+          ${g && (g.operai||[]).length ? `
+            <button class="btn ghost" data-del-day-modal="1" style="color:var(--danger);margin-top:12px;">
+              🗑️ Elimina giornata
+            </button>` : ''}
+        </div>
+      </div>
+    </div>`;
+}
+
+function renderChat(cid){
+  const msgs = db.chat[cid] || [];
+  if (!msgs.length){
+    return `<div class="chat-empty">
+      Esempi:<br>
+      • "Quanto costa la manodopera di questo cantiere?"<br>
+      • "Qual è il margine sui lavori?"<br>
+      • "In quali giornate ha lavorato Mario Rossi?"<br>
+      • "Riassumi il cantiere in 3 punti."
+    </div>`;
+  }
+  return msgs.map(m =>
+    `<div class="msg ${m.role === 'user' ? 'user' : 'assistant'}">${esc(m.content)}</div>`
+  ).join('');
+}
+
+/* =========================================================
+   EVENTI
+   ========================================================= */
+document.addEventListener('click', e => {
+  const t = e.target;
+
+  // --- Chiudi modal: click sull'overlay (non sul foglio) o sul bottone ✕ ---
+  if (t.classList && t.classList.contains('modal-overlay')){
+    editingDate = null; render(); return;
+  }
+  const closeBtn = t.closest('button[data-close-modal]');
+  if (closeBtn){ editingDate = null; render(); return; }
+
+  if (t.closest('[data-back]')){ go('home'); return; }
+
+  const apri = t.closest('[data-apri]');
+  if (apri){ go('cantiere', apri.dataset.apri); return; }
+
+  if (t.closest('#btnNuovo')){
+    const c = {
+      id: uid(),
+      nome: 'Nuovo cantiere',
+      dataInizio: todayStr(),
+      dataFine: '',
+      note: '',
+      importoLavori: '',
+      giornate: []
+    };
+    db.cantieri.unshift(c);
+    save();
+    go('cantiere', c.id);
+    return;
+  }
+
+  const delC = t.closest('[data-del-cantiere]');
+  if (delC){
+    const id = delC.dataset.delCantiere;
+    if (confirm('Eliminare definitivamente questo cantiere?')){
+      db.cantieri = db.cantieri.filter(c => c.id !== id);
+      delete db.chat[id];
+      save();
+      toast('Cantiere eliminato');
+      go('home');
+    }
+    return;
+  }
+
+  if (t.closest('#btnAddOperaio')){
+    const nome = document.getElementById('opNome').value.trim();
+    const costo = parseFloat(document.getElementById('opCosto').value);
+    if (!nome){ toast('Inserisci il nome'); return; }
+    if (isNaN(costo) || costo < 0){ toast('Inserisci un costo valido'); return; }
+    db.operai.push({ id: uid(), nome, costoGiornaliero: costo });
+    save();
+    render();
+    toast('Operaio aggiunto');
+    return;
+  }
+
+  const delOp = t.closest('[data-del-op]');
+  if (delOp){
+    const id = delOp.dataset.delOp;
+    const op = getOperaio(id);
+    if (confirm(`Eliminare "${op ? op.nome : ''}" dalla tabella operai?`)){
+      db.operai = db.operai.filter(o => o.id !== id);
+      db.cantieri.forEach(c => {
+        (c.giornate||[]).forEach(g => {
+          g.operai = (g.operai||[]).filter(e => e.operaioId !== id);
+        });
+      });
+      save();
+      render();
+      toast('Operaio eliminato');
+    }
+    return;
+  }
+
+  // --- Calendario: prev/next mese ---
+  if (t.closest('[data-cal-prev]')){
+    calState.month--;
+    if (calState.month < 0){ calState.month = 11; calState.year--; }
+    render(); return;
+  }
+  if (t.closest('[data-cal-next]')){
+    calState.month++;
+    if (calState.month > 11){ calState.month = 0; calState.year++; }
+    render(); return;
+  }
+
+  // --- Calendario: click su un giorno ---
+  const dayEl = t.closest('[data-cal-day]');
+  if (dayEl){
+    editingDate = dayEl.dataset.calDay;
+    render(); return;
+  }
+
+  // --- Modal: aggiungi operaio ---
+  const addE = t.closest('[data-add-entry-modal]');
+  if (addE){
+    const c = getCantiere(route.id);
+    if (!db.operai.length){ toast('Aggiungi prima degli operai'); return; }
+    const g = ensureGiornata(c, editingDate);
+    const present = new Set((g.operai||[]).map(x => x.operaioId));
+    const candidate = db.operai.find(o => !present.has(o.id)) || db.operai[0];
+    g.operai.push({ id: uid(), operaioId: candidate.id });
+    save();
+    render();
+    return;
+  }
+
+  // --- Modal: elimina entry ---
+  const rmE = t.closest('[data-rm-entry]');
+  if (rmE){
+    const c = getCantiere(route.id);
+    for (const g of (c.giornate||[])){
+      const idx = (g.operai||[]).findIndex(x => x.id === rmE.dataset.rmEntry);
+      if (idx >= 0){
+        g.operai.splice(idx, 1);
+        // se resta vuota, la giornata può restare (data registrata) — la teniamo
+        save();
+        render();
+        return;
+      }
+    }
+    return;
+  }
+
+  // --- Modal: elimina giornata ---
+  const delDay = t.closest('[data-del-day-modal]');
+  if (delDay){
+    const c = getCantiere(route.id);
+    if (!confirm('Eliminare questa giornata e tutte le presenze registrate?')) return;
+    c.giornate = (c.giornate||[]).filter(g => g.data !== editingDate);
+    save();
+    editingDate = null;
+    render();
+    return;
+  }
+
+  const send = t.closest('[data-send]');
+  if (send){ inviaMessaggio(send.dataset.send); return; }
+
+  if (t.closest('#btnSalvaKey')){
+    db.apiKey = document.getElementById('apiKeyInput').value.trim();
+    save();
+    toast('Chiave salvata');
+    return;
+  }
+  if (t.closest('#btnExport')){
+    const blob = new Blob([JSON.stringify(db, null, 2)], { type:'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'cantieri-backup.json';
+    a.click();
+    return;
+  }
+  if (t.closest('#btnReset')){
+    if (confirm('Cancellare TUTTI i dati? Operazione irreversibile.')){
+      localStorage.removeItem(LS);
+      db = { operai: [], cantieri: [], apiKey: '', chat: {} };
+      calState = null; editingDate = null;
+      go('home');
+      toast('Dati cancellati');
+    }
+    return;
+  }
+});
+
+/* =========================================================
+   HANDLERS
+   ========================================================= */
+function onCampo(cid, campo, valore){
+  const c = getCantiere(cid);
+  if (!c) return;
+  c[campo] = valore;
+  save();
+  if (campo === 'importoLavori'){
+    const lav = Number(valore)||0;
+    const man = totaleManodopera(c);
+    const e2 = document.getElementById('totMargine');
+    if (e2) e2.textContent = eur(lav - man);
+  }
+}
+
+function onEntryChange(cid, gid, eid, valore){
+  const c = getCantiere(cid);
+  if (!c) return;
+  const g = (c.giornate||[]).find(x => x.id === gid);
+  if (!g) return;
+  const en = (g.operai||[]).find(x => x.id === eid);
+  if (!en) return;
+  en.operaioId = valore;
+  save();
+  render();
+}
+
+function ensureGiornata(c, data){
+  let g = (c.giornate||[]).find(x => x.data === data);
+  if (!g){
+    g = { id: uid(), data: data, operai: [] };
+    c.giornate.push(g);
+    c.giornate.sort((a,b) => (a.data||'').localeCompare(b.data||''));
+  }
+  return g;
+}
+
+/* =========================================================
+   CHAT / AI
+   ========================================================= */
+function autoGrow(el){
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 110) + 'px';
+}
+function chatKey(e, cid){
+  if (e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); inviaMessaggio(cid); }
+}
+
+function systemPrompt(c){
+  const giornate = (c.giornate||[]).slice().sort((a,b)=>(a.data||'').localeCompare(b.data||''));
+  const giornateLines = giornate.map(g => {
+    const ops = (g.operai||[]).map(e => {
+      const op = getOperaio(e.operaioId);
+      return op ? op.nome : '(operaio rimosso)';
+    });
+    return `- ${g.data || '(data non impostata)'}: ${ops.length ? ops.join(', ') : 'nessun operaio'} → ${eur(costoGiornata(g))}`;
+  }).join('\n') || '- Nessuna giornata registrata';
+
+  const man = totaleManodopera(c);
+  const lav = Number(c.importoLavori)||0;
+
+  return `Sei un assistente esperto nella gestione di cantieri edili. Rispondi SEMPRE in italiano, in modo chiaro, sintetico e professionale. Usa i dati forniti per calcoli e considerazioni. Se un dato manca, dillo esplicitamente invece di inventarlo.
+
+DATI DEL CANTIERE
+Nome: ${c.nome || 'non specificato'}
+Data inizio: ${c.dataInizio || 'non specificata'}
+Data fine: ${c.dataFine || 'non specificata'}
+Note: ${c.note || 'nessuna nota'}
+
+GIORNATE E OPERAI (${giornate.length} giornate)
+${giornateLines}
+
+RIEPILOGO ECONOMICO
+Totale giornate registrate: ${giornate.length}
+Totale presenze operaio (giornate-uomo): ${totalePresenze(c)}
+Costo manodopera calcolato: ${eur(man)}
+Importo lavori finale: ${eur(lav)}
+Margine (importo lavori - manodopera): ${eur(lav - man)}
+
+Regola di calcolo: ogni presenza di un operaio in una giornata vale 1 giornata al costo giornaliero dell'operaio. Un operaio può comparire in più giornate e anche più volte nella stessa giornata (in tal caso conta come più presenze).`;
+}
+
+async function inviaMessaggio(cid){
+  const input = document.getElementById('chatInput');
+  const btn = document.getElementById('sendBtn');
+  const testo = (input.value || '').trim();
+  if (!testo) return;
+  if (!db.apiKey){ toast('Inserisci la API key DeepSeek in Setup'); return; }
+
+  const c = getCantiere(cid);
+  if (!c) return;
+
+  if (!db.chat[cid]) db.chat[cid] = [];
+  db.chat[cid].push({ role: 'user', content: testo });
+  save();
+
+  input.value = '';
+  input.style.height = 'auto';
+
+  const chatEl = document.getElementById('chat');
+  chatEl.innerHTML = renderChat(cid);
+  chatEl.insertAdjacentHTML('beforeend',
+    `<div class="msg assistant loading" id="msgLoading">Sto analizzando…</div>`);
+  chatEl.scrollTop = chatEl.scrollHeight;
+
+  if (btn) btn.disabled = true;
+
+  try {
+    const history = db.chat[cid].map(m => ({ role: m.role, content: m.content }));
+    const res = await fetch('https://api.deepseek.com/chat/completions', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer ' + db.apiKey
+      },
+      body: JSON.stringify({
+        model: 'deepseek-chat',
+        messages: [
+          { role: 'system', content: systemPrompt(c) },
+          ...history
+        ],
+        temperature: 0.3,
+        max_tokens: 900
+      })
+    });
+
+    if (!res.ok){
+      let det = '';
+      try { const j = await res.json(); det = j.error?.message || JSON.stringify(j); }
+      catch(e){ det = await res.text().catch(()=> ''); }
+      throw new Error(`HTTP ${res.status} — ${det || 'errore sconosciuto'}`);
+    }
+
+    const data = await res.json();
+    const risposta = data?.choices?.[0]?.message?.content?.trim() || '(nessuna risposta)';
+    db.chat[cid].push({ role: 'assistant', content: risposta });
+    save();
+
+    const load = document.getElementById('msgLoading');
+    if (load) load.remove();
+    chatEl.insertAdjacentHTML('beforeend',
+      `<div class="msg assistant">${esc(risposta)}</div>`);
+    chatEl.scrollTop = chatEl.scrollHeight;
+
+  } catch(err){
+    const load = document.getElementById('msgLoading');
+    if (load) load.remove();
+    chatEl.insertAdjacentHTML('beforeend',
+      `<div class="msg assistant" style="color:#b91c1c;">⚠️ Errore: ${esc(err.message)}</div>`);
+    chatEl.scrollTop = chatEl.scrollHeight;
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+/* =========================================================
+   AVVIO
+   ========================================================= */
+load();
+render();
+</script>
+</body>
+</html>
